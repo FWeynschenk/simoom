@@ -14,6 +14,7 @@ const SC = {
   win: [P, `S.start(4);S.sim.spice=31;S.sim.hits=0;S.sim.time=41;S.sim.end='win';S.sim.endT=2.1;ticks(3)`], dead: [L, `S.start(4);S.sim.end='dead';S.sim.how='orb';S.sim.endT=2.4;ticks(3)`],
   gear: [P, `S.save.spice=70;S.save.gear={reel:2,boots:1};S.map(4);document.getElementById('bGear').click()`], pause: [P, `S.start(4);document.getElementById('bPause').click()`],
   mapL: [L, `for(let i=0;i<14;i++)S.save.done[i]=[true,i%2===0,true];S.map(14)`], night: [P, `S.save.done={};for(let i=0;i<20;i++)S.save.done[i]=[true,true,true];S.map(20)`], home: [P, `document.getElementById('title').style.display='';ticks(70)`], homeL: [[1200, 630], `document.getElementById('title').style.display='';ticks(80)`],
+  preview: [[1200, 630], `const t=document.getElementById('title');t.style.display='';t.querySelector('p').remove();document.getElementById('bStart').remove();ticks(80)`],
   keys: [[1280, 720], `S.start(0);go(120);S.face(0,.08);ticks(80)`, KEY],
 };
 const [dir, ...want] = process.argv.slice(2); for (const n of want) if (!SC[n]) { console.error('no such scene: ' + n + '. There are: ' + Object.keys(SC).join(' ')); process.exit(1); }
