@@ -1,0 +1,6 @@
+// node tools/shot.mjs <dir> <what> [w h]: pictures of the game on a phone screen. what: title, map, or a level number
+import { serve, open } from './page.mjs';
+const [dir, what = 'title', w = 390, h = 844] = process.argv.slice(2); const s = await serve(), p = await open(s.url, +w, +h); await p.waitForFunction(() => window.S && !document.getElementById('bStart').disabled, null, { timeout: 60000 });
+const at = async (n, ms = 0) => { await p.screenshot({ path: `${dir}/${what}-${n}.png` }); };
+if (what === 'title') { await p.waitForTimeout(3000); await at(0); } else if (what === 'map') { await p.evaluate(() => { for (let i = 0; i < 9; i++) S.save.done[i] = [true, i % 2 === 0, i % 3 === 0]; S.save.spice = 84; S.map(9); }); await p.waitForTimeout(1500); await at(0); } else { await p.evaluate(i => { document.getElementById('title').classList.add('off'); S.start(i); S.g.fixed = true; }, what - 1); for (let i = 0; i < 4; i++) { await p.evaluate(() => { for (let k = 0; k < 75; k++) { S.sim.step(1 / 60, { mx: 0, mz: 0, yaw: 0, pitch: 0.06 }); } S.sim.p.inv = 9; }); await p.waitForTimeout(900); await at(i); } }
+console.log(p.log.join('\n') || 'no errors'); await p.context().browser().close(); s.close();

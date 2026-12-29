@@ -1,0 +1,34 @@
+// Dust, sparks, rings on the sand and the dots that show the future.
+import { T, U, SKY } from './gfx.js';
+import { TAU, clamp } from './util.js';
+import { floor } from './util.js';
+const PRE = { transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor };
+const inst = (n, at, cut = 1) => { const g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(2, 2, cut, cut); g.index = q.index; g.attributes.position = q.attributes.position; for (const [k, s] of Object.entries(at)) g.setAttribute(k, new T.InstancedBufferAttribute(new Float32Array(n * s), s).setUsage(T.DynamicDrawUsage)); return g; };
+
+export class Fx {
+  constructor(scene, max = 1400) {
+    this.max = max; this.i = 0; this.now = 0; this.lo = 1e9; this.hi = -1; const g = this.g = inst(max, { a: 4, b: 4, c: 4, d: 4 }); g.attributes.a.array.fill(-99);
+    // one draw call: every grain knows where it started, the card works out where it is now
+    const m = new T.Mesh(g, new T.ShaderMaterial({ ...PRE, uniforms: { ...U, uNow: { value: 0 } }, vertexShader: `attribute vec4 a,b,c,d;uniform float uNow;varying vec2 q;varying vec4 k;varying float f,s;varying vec3 vRay;void main(){float t=uNow-a.w,u=t/b.w;q=position.xy;k=d;f=u;s=fract(a.w*7.31+a.x);if(t<0.||u>1.){gl_Position=vec4(2.,2.,2.,1.);return;}float D=c.w,e=D>0.?(1.-exp(-D*t))/D:t;vec3 p=a.xyz+b.xyz*e;p.y+=c.z*t*t*.5;if(c.z<0.)p.y=max(p.y,.03);
+vec4 mv=viewMatrix*vec4(p,1.);vRay=transpose(mat3(viewMatrix))*mv.xyz;float r=mix(c.x,c.y,sqrt(u)),w=s*6.3+t*(s-.5);vec2 o=vec2(cos(w)*q.x-sin(w)*q.y,sin(w)*q.x+cos(w)*q.y)*r;if(d.w>.5&&c.x<.12){vec3 v=mat3(viewMatrix)*(b.xyz*exp(-D*t)+vec3(0.,c.z*t,0.));vec2 h=v.xy;float l=length(h)+.001;h/=l;o=(h*q.y*(1.+l*.12)+vec2(-h.y,h.x)*q.x)*r;}mv.xy+=o;f=u;s=smoothstep(.5,2.6,-mv.z);gl_Position=projectionMatrix*mv;}`,
+      fragmentShader: `${SKY}uniform sampler2D uNoise;uniform float uFog,uGlow;varying vec2 q;varying vec4 k;varying float f,s;varying vec3 vRay;void main(){float d=length(q);if(d>1.)discard;float a;vec3 c=k.rgb;if(k.w>.5){a=pow(1.-d,1.6)*(1.-f)*s;gl_FragColor=vec4(c*a*(2.2+uGlow),0.);return;}
+float n=texture2D(uNoise,q*.19+k.r+f*.06).r;a=smoothstep(1.,.1,d+(n-.5)*.9)*(1.-d*d)*smoothstep(0.,.06,f)*pow(1.-f,1.3)*s*.8;c*=.62+n*.55+q.y*.16;float l=length(vRay),ff=1.-exp(-pow(l*uFog,1.4));c=mix(c,skyCol(normalize(vRay)),ff);gl_FragColor=vec4(c*a,a);}` })); m.frustumCulled = false; m.renderOrder = 7; scene.add(m); this.m = m;
+    // rings: x, z, radius, y | closeness, kind, strength
+    this.rg = inst(40, { a: 4, b: 4 }, 12); const r = new T.Mesh(this.rg, new T.ShaderMaterial({ ...PRE, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40, uniforms: { ...U }, vertexShader: 'attribute vec4 a,b;varying vec2 q;varying vec4 k;float fl(vec2 p){return .16*sin(p.x*.33+.6)*cos(p.y*.29)+.09*sin((p.x+p.y)*.21);}void main(){q=position.xy;k=b;vec2 p=a.xy+vec2(q.x,-q.y)*a.z*1.25;gl_Position=projectionMatrix*viewMatrix*vec4(p.x,fl(p)+a.w-fl(a.xy)+.06,p.y,1.);}',
+      fragmentShader: `uniform float uTime,uSee,uGlow;uniform sampler2D uNoise;varying vec2 q;varying vec4 k;void main(){float d=length(q)*1.25,a=0.;vec3 c;if(k.y>3.5){float an=atan(q.x,q.y),n=texture2D(uNoise,q*.2+uTime*.03).r;float sw=sin(an*3.+d*9.+uTime*(5.+k.x*9.))*.5+.5;a=smoothstep(.06,.0,abs(d-1.))*1.2+smoothstep(1.,.3,d)*step(d,1.)*(.25+.4*sw*n)*(.4+k.x)+smoothstep(.03,.0,abs(d-(1.-fract(uTime*1.4))))*.5*step(d,1.);c=vec3(1.,.16,.05);gl_FragColor=vec4(c*a*(1.+uGlow*.5),a*.75*k.z)*k.z;return;}
+c=k.y<.5?vec3(1.,.5,.12):k.y<1.5?vec3(.75,1.,.55):k.y<2.5?vec3(.85,.5,1.):vec3(.3,.9,1.);float z=1.-k.x;a=smoothstep(.09,.03,abs(d-1.))+smoothstep(.07,.02,abs(d-z))*step(d,1.)*k.x+smoothstep(1.,.0,d)*k.x*k.x*.45;a*=k.z;gl_FragColor=vec4(c*a*(1.1+uGlow),a*.35);}` })); r.frustumCulled = false; r.renderOrder = 3; scene.add(r); this.rn = 0;
+    // the future, as a string of beads
+    this.dg = inst(700, { a: 4, b: 2 }); const D = new T.Mesh(this.dg, new T.ShaderMaterial({ ...PRE, uniforms: { ...U }, vertexShader: 'attribute vec4 a;attribute vec2 b;varying vec2 q;varying vec2 k;void main(){q=position.xy;k=b;vec4 m=viewMatrix*vec4(a.xyz,1.);m.xy+=q*a.w;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform float uSee,uTime;varying vec2 q;varying vec2 k;void main(){float d=length(q),a=smoothstep(1.,.2,d)*k.x*uSee*(.55+.45*sin(uTime*9.-k.y*1.1));gl_FragColor=vec4(vec3(.5,.95,2.6)*a*1.7,0.);}' })); D.frustumCulled = false; D.renderOrder = 7; scene.add(D); this.dn = 0;
+  }
+  add(x, y, z, vx, vy, vz, life, s0, s1, grav, drag, r, g, b, light = 0) { const i = this.i, A = this.g.attributes; A.a.setXYZW(i, x, y, z, this.now); A.b.setXYZW(i, vx, vy, vz, life); A.c.setXYZW(i, s0, s1, grav, drag); A.d.setXYZW(i, r, g, b, light); this.lo = Math.min(this.lo, i); this.hi = Math.max(this.hi, i); this.i = (i + 1) % this.max; if (!this.i) this.lo = 0, this.hi = this.max - 1; }
+  puff(x, y, z, n, col, { r = 0.3, out = 2, up = 2, s0 = 0.3, s1 = 1.2, life = 1.2, grav = -1.2, drag = 2.2 } = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = out * (0.4 + Math.random() * 0.9), k = 0.86 + Math.random() * 0.22; this.add(x + Math.cos(a) * r, y + Math.random() * 0.15, z + Math.sin(a) * r, Math.cos(a) * v, up * (0.3 + Math.random()), Math.sin(a) * v, life * (0.6 + Math.random() * 0.7), s0 * (0.7 + Math.random() * 0.6), s1 * (0.7 + Math.random() * 0.6), grav, drag, col.x * k, col.y * k, col.z * k); } }
+  spark(x, y, z, n, col, { v = 5, life = 0.7, s = 0.06, grav = -7, drag = 1.2, r = 0 } = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, u = Math.random() * 2 - 1, w = Math.sqrt(1 - u * u), k = v * (0.35 + Math.random()), dx = Math.cos(a) * w, dz = Math.sin(a) * w; this.add(x + dx * r, y + u * r, z + dz * r, dx * k, u * k, dz * k, life * (0.5 + Math.random()), s, s * 0.5, grav, drag, col[0], col[1], col[2], 1); } }
+  flash(x, y, z, s, col, life = 0.22) { this.add(x, y, z, 0, 0, 0, life, s * 0.5, s, 0, 0, col[0], col[1], col[2], 1); }
+  ring(x, z, r, y, close, kind, a) { if (this.rn >= 40) return; const i = this.rn++; this.rg.attributes.a.setXYZW(i, x, z, r, y); this.rg.attributes.b.setXYZW(i, close, kind, a, 0); }
+  dot(x, y, z, s, a, n) { if (this.dn >= 700) return; const i = this.dn++; this.dg.attributes.a.setXYZW(i, x, y, z, s); this.dg.attributes.b.setXY(i, a, n); }
+  flush(dt) {
+    this.now += dt; this.m.material.uniforms.uNow.value = this.now; if (this.hi >= 0) { for (const k of 'abcd') { const A = this.g.attributes[k]; A.clearUpdateRanges(); A.addUpdateRange(this.lo * 4, (this.hi - this.lo + 1) * 4); A.needsUpdate = true; } this.lo = 1e9; this.hi = -1; }
+    this.rg.instanceCount = this.rn; this.dg.instanceCount = this.dn; for (const g of [this.rg, this.dg]) for (const k of 'ab') g.attributes[k].needsUpdate = true; this.rn = this.dn = 0;
+  }
+  clear() { this.g.attributes.a.array.fill(-99); this.lo = 0; this.hi = this.max - 1; }
+}

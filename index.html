@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simoom - free first person bubble shooter</title>
+<meta name="claude:search" content="Simoom is a first person 3D action game for phones, set on a desert planet. Glowing bubbles of spice gas burst out of the sand and bounce around an arena; the player walks, looks around and fires a harpoon line that splits them in two until nothing is left. Every bounce calls a giant sandworm. 24 levels in four regions, bosses, upgrades, a sight that slows time and an endless mode. Similar to Bubble Trouble, Bubble Struggle or Pang, with the mood of Dune.">
+<meta name="description" content="Bubble Trouble in first person on a desert planet. Split the spice bubbles, read the rings, and do not wake the worm. Free in the browser, made for phones.">
+<link rel="canonical" href="https://flwe.nl/simoom/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="flwe.nl">
+<meta property="og:title" content="Simoom - free first person bubble shooter">
+<meta property="og:description" content="Bubble Trouble in first person on a desert planet. Split the spice bubbles, read the rings, and do not wake the worm. Free in the browser, made for phones.">
+<meta property="og:url" content="https://flwe.nl/simoom/">
+<meta property="og:image" content="https://flwe.nl/simoom/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Simoom","url":"https://flwe.nl/simoom/","image":"https://flwe.nl/simoom/preview.jpg","description":"Bubble Trouble in first person on a desert planet. Split the spice bubbles, read the rings, and do not wake the worm. Free in the browser, made for phones.","genre":["Action","Shooter"],"playMode":["SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":1},"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"author":{"@type":"Person","name":"Ferdinand Weynschenk","url":"https://flwe.nl/"}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b141b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c4652a'/%3E%3Cpath d='M0 23c7-7 12-8 17-4 5 4 9 3 15-1v6a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z' fill='%232b141b'/%3E%3Ccircle cx='17' cy='12' r='7' fill='%23ffd9a0'/%3E%3Ccircle cx='19' cy='10' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Game"></canvas>
+<div id="hud" hidden>
+  <div id="eyes"></div>
+  <svg id="aim" viewBox="-40 -40 80 80" aria-hidden="true"><path id="ringA" d="M-9 -15.600A18 18 0 0 0 -9 15.600"/><path id="ringB" d="M9 -15.600A18 18 0 0 1 9 15.600"/><circle r="1.700"/></svg>
+  <button id="bPause" class="ic" aria-label="Pause"></button>
+  <div id="worm"><i id="sand"></i><i id="hump"></i></div>
+  <div id="gain"><i class="mote"></i><b>0</b></div>
+  <div id="water"></div><div id="worn"></div>
+  <div id="boss" hidden><span></span><i><u></u></i></div>
+  <div id="stick"><i></i></div>
+  <button id="bDrum" class="act" aria-label="Plant a thumper"></button>
+  <button id="bSight" class="act" aria-label="Sight"></button>
+  <button id="bFire" class="act" aria-label="Shoot"></button>
+</div>
+<div id="say" aria-live="polite"></div>
+<div id="hint" hidden></div>
+<main id="map" hidden>
+  <header><button id="bSet" class="ic" aria-label="Settings"></button><div class="purse"><i class="mote"></i><b id="purse">0</b></div></header>
+  <div id="land"><button id="bPrev" class="ic" aria-label="Previous region"></button><h2 id="where"></h2><button id="bNext" class="ic" aria-label="Next region"></button></div>
+  <div id="dune"></div>
+  <div id="card"></div>
+  <nav><button id="bGear"></button><button id="bGo" class="go">Play</button><button id="bDeep"></button></nav>
+</main>
+<div id="veil" hidden></div>
+<section id="panel" hidden></section>
+<div id="title">
+  <h1 aria-label="Simoom"><svg viewBox="0 0 640 110" aria-hidden="true"><path d="M74 20H36a18 18 0 0 0 0 36h22a18 18 0 0 1 0 36H16M112 18v76M150 94V50a30 30 0 0 1 60 0v44M210 50a30 30 0 0 1 60 0v44M550 94V50a21 21 0 0 1 42 0v44M592 50a21 21 0 0 1 42 0v44"/><circle cx="346" cy="56" r="37"/><circle cx="468" cy="56" r="37"/></svg></h1>
+  <p>The sand breathes. Do not wake what sleeps in it.</p>
+  <button id="bStart" class="go" disabled>Loading</button>
+</div>
+<div id="black"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
